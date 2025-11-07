@@ -1,0 +1,150 @@
+_schema-version: 3.3.0
+ID: case-cap-html5
+version: 1.0.0
+description: "A simple CAP project."
+parameters:
+  enable-parallel-deployments: true
+  deploy_mode: html5-repo
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: case-cap-html5-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 1
+      buildpack: nodejs_buildpack
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: case-cap-html5-auth
+      - name: case-cap-html5-destination
+
+  - name: case-cap-html5-app-deployer
+    type: com.sap.application.content
+    path: gen
+    requires:
+      - name: case-cap-html5-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: app/
+      requires:
+        - name: casecaphtml5adminbooks
+          artifacts:
+            - admin-books.zip
+          target-path: app/
+        - name: casecaphtml5browse
+          artifacts:
+            - browse.zip
+          target-path: app/
+
+  - name: casecaphtml5adminbooks
+    type: html5
+    path: app/admin-books
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+  - name: casecaphtml5browse
+    type: html5
+    path: app/browse
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm ci
+        - npm run build
+      supported-platforms:
+        []
+
+  - name: case-cap-html5-destinations
+    type: com.sap.application.content
+    requires:
+      - name: case-cap-html5-auth
+        parameters:
+          service-key:
+            name: case-cap-html5-auth-key
+      - name: case-cap-html5-html5-repo-host
+        parameters:
+          service-key:
+            name: case-cap-html5-html5-repo-host-key
+      - name: srv-api
+      - name: case-cap-html5-destination
+        parameters:
+          content-target: true
+    build-parameters:
+      no-source: true
+    parameters:
+      content:
+        instance:
+          existing_destinations_policy: update
+          destinations:
+            - Name: case-cap-html5-html5-repository
+              ServiceInstanceName: case-cap-html5-html5-repo-host
+              ServiceKeyName: case-cap-html5-html5-repo-host-key
+              sap.cloud.service: casecaphtml5.service
+            - Name: case-cap-html5-auth
+              Authentication: OAuth2UserTokenExchange
+              ServiceInstanceName: case-cap-html5-auth
+              ServiceKeyName: case-cap-html5-auth-key
+              sap.cloud.service: casecaphtml5.service
+
+resources:
+  - name: case-cap-html5-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: case-cap-html5-${org}-${space}
+        tenant-mode: dedicated
+  - name: case-cap-html5-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+      config:
+        HTML5Runtime_enabled: true
+        init_data:
+          instance:
+            existing_destinations_policy: update
+            destinations:
+              - Name: srv-api
+                URL: ~{srv-api/srv-url}
+                Authentication: NoAuthentication
+                Type: HTTP
+                ProxyType: Internet
+                HTML5.ForwardAuthToken: true
+                HTML5.DynamicDestination: true
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api # must be used in xs-app.json as well
+          url: ~{srv-url}
+          forwardAuthToken: true
+
+  - name: case-cap-html5-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+  - name: case-cap-html5-html5-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime

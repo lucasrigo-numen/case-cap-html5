@@ -1,9 +1,9 @@
 {
   "_version": "1.49.0",
   "sap.app": {
-    "id": "case-cap-html5.browse",
+    "id": "case5.browse",
     "applicationVersion": {
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     "type": "application",
     "title": "{{appTitle}}",
@@ -57,7 +57,6 @@
   },
   "sap.ui": {
     "technology": "UI5",
-    "fullWidth": false,
     "deviceTypes": {
       "desktop": true,
       "tablet": true,
@@ -65,29 +64,37 @@
     }
   },
   "sap.ui5": {
+    "flexEnabled": true,
     "dependencies": {
-      "minUI5Version": "1.115.1",
+      "minUI5Version": "1.140.0",
       "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
         "sap.fe.templates": {}
       }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
     },
     "models": {
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
-        "uri": "i18n/i18n.properties"
+        "settings": {
+          "bundleName": "case5.browse.i18n.i18n"
+        }
       },
       "": {
         "dataSource": "CatalogService",
         "settings": {
           "operationMode": "Server",
           "autoExpandSelect": true,
-          "earlyRequests": true,
-          "groupProperties": {
-            "default": {
-              "submit": "Auto"
-            }
-          }
+          "earlyRequests": true
         }
+      },
+      "@i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "uri": "i18n/i18n.properties"
       }
     },
     "routing": {
@@ -118,6 +125,15 @@
                     "route": "BooksDetails"
                   }
                 }
+              },
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.LineItem": {
+                  "actions": {
+                    "DataFieldForAction::CatalogService.EntityContainer::submitOrder": {
+                      "enableOnSelect": "single"
+                    }
+                  }
+                }
               }
             }
           }
@@ -132,11 +148,8 @@
             }
           }
         }
-      }
-    },
-    "contentDensities": {
-      "compact": true,
-      "cozy": true
+      },
+      "config": {}
     }
   },
   "sap.fiori": {
@@ -145,6 +158,6 @@
   },
   "sap.cloud": {
     "public": true,
-    "service": "casecaphtml5.service"
+    "service": "case5.service"
   }
 }

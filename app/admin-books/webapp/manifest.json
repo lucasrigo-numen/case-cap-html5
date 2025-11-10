@@ -152,6 +152,6 @@
   },
   "sap.cloud": {
     "public": true,
-    "service": "casecaphtml5.service"
+    "service": "case5.service"
   }
 }

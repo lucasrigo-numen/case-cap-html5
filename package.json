@@ -7,15 +7,16 @@
   "private": true,
   "dependencies": {
     "@sap/cds": "^9",
+    "@sap/xssec": "^4",
+    "@cap-js/sqlite": "^2",
     "express": "^4",
-    "@sap/xssec": "^4"
+    "sqlite3": "^5"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "@cap-js/cds-types": "^0.13.0",
-    "@cap-js/sqlite": "^2",
     "@sap/cds-dk": ">=8"
   },
   "scripts": {
@@ -27,6 +28,31 @@
   ],
   "cds": {
     "requires": {
+      "features": {
+        "in_memory_db": true
+      },
+      "db": {
+        "kind": "sqlite",
+        "impl": "@cap-js/sqlite",
+        "credentials": {
+          "url": "db.sqlite"
+        }
+      },
+      "[development]": {
+        "auth": {
+          "kind": "mocked",
+          "users": {
+            "Alice": {
+              "password": "wonderland",
+              "roles": ["admin"]
+            },
+            "Bob": {
+              "password": "builder",
+              "roles": []
+            }
+          }
+        }
+      },
       "[production]": {
         "auth": "xsuaa"
       },

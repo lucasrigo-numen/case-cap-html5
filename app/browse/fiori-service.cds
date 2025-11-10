@@ -53,5 +53,10 @@ annotate CatalogService.Books with @(UI : {
         {Value: genre.name},
         {Value: price},
         {Value: currency.symbol},
+        {
+            $Type : 'UI.DataFieldForAction',
+            Action : 'CatalogService.EntityContainer/submitOrder',
+            Label : 'Order',
+        },
     ]
 });

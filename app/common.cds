@@ -32,7 +32,7 @@ annotate my.Books with @(
   ID @Common: {
     SemanticObject: 'Books',
     Text: title,
-    TextArrangement: #TextOnly
+    TextArrangement: #TextFirst
   };
   author @ValueList.entity: 'Authors';
 };

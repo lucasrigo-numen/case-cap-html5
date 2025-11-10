@@ -11,6 +11,8 @@ build-parameters:
       commands:
         - npm ci
         - npx cds build --production
+        - xcopy .\\db\\data .\\gen\\srv\\srv\\data\\ /y
+        - xcopy .\\db.sqlite .\\gen\\srv /y
 modules:
   - name: case-cap-html5-srv
     type: nodejs
@@ -18,12 +20,14 @@ modules:
     parameters:
       instances: 1
       buildpack: nodejs_buildpack
+      routes:
+        - route: ${space}-case-cap-html5-srv.${default-domain}
     build-parameters:
       builder: npm-ci
     provides:
       - name: srv-api # required by consumers of CAP services (e.g. approuter)
         properties:
-          srv-url: ${default-url}
+          srv-url: ${routes/0/route}
     requires:
       - name: case-cap-html5-auth
       - name: case-cap-html5-destination
@@ -44,7 +48,7 @@ modules:
           target-path: app/
         - name: casecaphtml5browse
           artifacts:
-            - browse.zip
+            - case5browse.zip
           target-path: app/
 
   - name: casecaphtml5adminbooks
@@ -95,12 +99,12 @@ modules:
             - Name: case-cap-html5-html5-repository
               ServiceInstanceName: case-cap-html5-html5-repo-host
               ServiceKeyName: case-cap-html5-html5-repo-host-key
-              sap.cloud.service: casecaphtml5.service
+              sap.cloud.service: case5.service
             - Name: case-cap-html5-auth
               Authentication: OAuth2UserTokenExchange
               ServiceInstanceName: case-cap-html5-auth
               ServiceKeyName: case-cap-html5-auth-key
-              sap.cloud.service: casecaphtml5.service
+              sap.cloud.service: case5.service
 
 resources:
   - name: case-cap-html5-auth
@@ -124,7 +128,8 @@ resources:
             existing_destinations_policy: update
             destinations:
               - Name: srv-api
-                URL: ~{srv-api/srv-url}
+                # URL: ~{srv-api/srv-url}
+                URL: https://~{srv-api/srv-url}
                 Authentication: NoAuthentication
                 Type: HTTP
                 ProxyType: Internet

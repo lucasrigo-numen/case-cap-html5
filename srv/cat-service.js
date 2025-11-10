@@ -13,12 +13,13 @@ module.exports = class CatalogService extends cds.ApplicationService { init() {
   // Reduce stock of ordered books if available stock suffices
   this.on('submitOrder', async req => {
     let { book:id, quantity } = req.data
-    let book = await SELECT.one.from (Books, id, b => b.stock)
+    let book = await SELECT.one.from (Books, id)
 
     // Validate input data
     if (!book) return req.error (404, `Book #${id} doesn't exist`)
     if (quantity < 1) return req.error (400, `quantity has to be 1 or more`)
     if (!book.stock || quantity > book.stock) return req.error (409, `${quantity} exceeds stock for book #${id}`)
+    if (book.title === 'Case Book') req.reject(500, 'This error message is lost in HTML5 Repository environment.')
 
     // Reduce stock in database and return updated stock value
     await UPDATE (Books, id) .with ({ stock: book.stock -= quantity })
